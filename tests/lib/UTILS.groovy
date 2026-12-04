@@ -25,19 +25,19 @@ class UTILS {
         // stable_name: All files + folders in ${outdir}/ with a stable name
         def stable_name = getAllFilesFromPath(outdir, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
         // stable_content: All files in ${outdir}/ with stable content
-        def stable_content = getAllFilesFromPath(outdir, relative: false, ignoreFile: 'tests/.nftignore', ignore: [scenario.ignoreFiles].findAll())
+        def stable_content = getAllFilesFromPath(outdir, relative: false, ignoreFile: 'tests/.nftignore', ignore: scenario.ignoreFiles)
 
         // bam_files: All bam files
-        def bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.bam'], ignore: [scenario.ignoreFiles].findAll())
+        def bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.bam'], ignore: scenario.ignoreFiles)
         // recal_bam_files: All recalibrated bam files
         def recal_bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.recal.bam']) - bam_files
         // cram_files: All cram files
-        def cram_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.cram'], ignore: [scenario.ignoreFiles].findAll())
+        def cram_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.cram'], ignore: scenario.ignoreFiles)
         // Fasta file for cram verification with nft-bam
         def fasta_base = 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
         def fasta = fasta_base + 'genomics/homo_sapiens/genome/genome.fasta'
         // vcf_files: All vcf files
-        def vcf_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.vcf{,.gz}'], ignore: [scenario.ignoreFiles].findAll())
+        def vcf_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.vcf{,.gz}'], ignore: scenario.ignoreFiles)
 
         def assertion = []
 
