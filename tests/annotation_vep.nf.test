@@ -17,8 +17,7 @@ nextflow_pipeline {
                 tools: 'vep',
             ],
             failure: true,
-            snapshot: 'stdout',
-            snapshot_ignore: 'Downloading plugin',
+            snapshot: 'stderr,stdout',
             snapshot_include: 'annotation-cache',
         ],
         [
@@ -29,7 +28,7 @@ nextflow_pipeline {
                 tools: 'vep'
             ],
             failure: true,
-            snapshot: 'stdout',
+            snapshot: 'stderr,stdout',
             snapshot_include: 'dbnsfp inconsistency',
         ],
         [

@@ -13,7 +13,7 @@ nextflow_pipeline {
             params: [
                 input: "${projectDir}/tests/csv/1.0/bam.csv"
             ],
-            ignoreFiles: '**/*.recal.bam',
+            ignoreFiles: ['**/*.recal.bam'],
         ],
     ]
 

@@ -15,7 +15,6 @@ class UTILS {
         // These strings are not stable and should be ignored
         def snapshot_ignore_list = [
             "Creating env using",
-            "Downloading plugin",
             "Got an interrupted  exception while taking agent result",
             "Pulling Singularity image",
             "Staging foreign file",
@@ -24,25 +23,23 @@ class UTILS {
         ]
 
         // stable_name: All files + folders in ${outdir}/ with a stable name
-        def stable_name = getAllFilesFromPath(outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+        def stable_name = getAllFilesFromPath(outdir, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
         // stable_content: All files in ${outdir}/ with stable content
-        def stable_content = getAllFilesFromPath(outdir, ignoreFile: 'tests/.nftignore', ignore: [scenario.ignoreFiles])
+        def stable_content = getAllFilesFromPath(outdir, relative: false, ignoreFile: 'tests/.nftignore', ignore: scenario.ignoreFiles)
 
         // bam_files: All bam files
-        def bam_files = getAllFilesFromPath(outdir, include: ['**/*.bam'], ignore: [scenario.ignoreFiles])
+        def bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.bam'], ignore: scenario.ignoreFiles)
         // recal_bam_files: All recalibrated bam files
-        def recal_bam_files = getAllFilesFromPath(outdir, include: ['**/*.recal.bam']) - bam_files
+        def recal_bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.recal.bam']) - bam_files
         // cram_files: All cram files
-        def cram_files = getAllFilesFromPath(outdir, include: ['**/*.cram'], ignore: [scenario.ignoreFiles])
+        def cram_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.cram'], ignore: scenario.ignoreFiles)
         // Fasta file for cram verification with nft-bam
         def fasta_base = 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
         def fasta = fasta_base + 'genomics/homo_sapiens/genome/genome.fasta'
         // vcf_files: All vcf files
-        def vcf_files = getAllFilesFromPath(outdir, include: ['**/*.vcf{,.gz}'], ignore: [scenario.ignoreFiles])
+        def vcf_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.vcf{,.gz}'], ignore: scenario.ignoreFiles)
 
         def assertion = []
-        // getAllFilesFromPath returns relative paths (strings), so this resolves to an absolute path
-        def absolutePath = { file -> file.toString().startsWith('/') ? file.toString() : "${outdir}/${file}" }
 
         if (!scenario.failure) {
             assertion.add(workflow.trace.succeeded().size())
@@ -53,15 +50,15 @@ class UTILS {
         assertion.add(stable_name)
 
         if (!scenario.stub) {
-            assertion.add(stable_content.isEmpty() ? 'No stable content' : stable_content.collect { file -> path(absolutePath(file)) })
-            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.tokenize('/').last() + ":md5," + bam(absolutePath(file)).readsMD5 })
-            assertion.add(recal_bam_files.isEmpty() ? 'No unstable recal BAM files' : recal_bam_files.collect { file -> file.tokenize('/').last() + ":stats" + bam(absolutePath(file)).getStatistics() })
-            assertion.add(cram_files.isEmpty() ? 'No CRAM files' : cram_files.collect { file -> file.tokenize('/').last() + ":md5," + cram(absolutePath(file), fasta).readsMD5 })
-            assertion.add(vcf_files.isEmpty() ? 'No VCF files' : vcf_files.collect { file -> file.tokenize('/').last() + ":md5," + path(absolutePath(file)).vcf.variantsMD5 })
+            assertion.add(stable_content.isEmpty() ? 'No stable content' : stable_content)
+            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.name + ":md5," + bam(file.toString()).readsMD5 })
+            assertion.add(recal_bam_files.isEmpty() ? 'No unstable recal BAM files' : recal_bam_files.collect { file -> file.name + ":stats" + bam(file.toString()).getStatistics() })
+            assertion.add(cram_files.isEmpty() ? 'No CRAM files' : cram_files.collect { file -> file.name + ":md5," + cram(file.toString(), fasta).readsMD5 })
+            assertion.add(vcf_files.isEmpty() ? 'No VCF files' : vcf_files.collect { file -> file.name + ":md5," + path(file.toString()).vcf.variantsMD5 })
 
             // Check for specific VCF header fields if requested
             if (scenario.vcf_header_check) {
-                assertion.add(vcf_files.isEmpty() ? 'No VCF files' : vcf_files.collect { file -> file.tokenize('/').last() + ":header.contains(${scenario.vcf_header_check})," + path(absolutePath(file)).vcf.header.toString().contains(scenario.vcf_header_check) })
+                assertion.add(vcf_files.isEmpty() ? 'No VCF files' : vcf_files.collect { file -> file.name + ":header.contains(${scenario.vcf_header_check})," + path(file.toString()).vcf.header.toString().contains(scenario.vcf_header_check) })
             }
         }
 
@@ -69,8 +66,7 @@ class UTILS {
         // With options to include specific stings
         def workflow_std = []
         // Otherwise, we always capture stdout and stderr for any WARN message
-        // Both have additional possibilities to ignore some strings
-        def filter_args = [ignore: snapshot_ignore_list + (scenario.snapshot_ignore ?: [])]
+        def filter_args = [ignore: snapshot_ignore_list]
 
         workflow_std = workflow.stderr + workflow.stdout
         filter_args.include = ["WARN"]
