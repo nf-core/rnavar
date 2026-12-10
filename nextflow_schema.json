@@ -33,7 +33,7 @@
                     "fa_icon": "fas fa-hammer",
                     "description": "Specify which additional tools RNAvar should use. Values can be 'seq2hla', 'umitools', 'riker', 'bcfann', 'snpeff', 'vep' or 'merge'. If you specify 'merge', the pipeline runs both snpeff and VEP annotation.",
                     "help_text": "List of opt-in tools to be used in addition to variant calling: currently umitools to remove UMIs from the reads with UMI-tools, hlatyping with Seq2HLA, riker for QC metrics, and a choice of annotation tools.",
-                    "pattern": "^((umitools|seq2hla|riker|bcfann|snpeff|vep|merge)*(,)*)*$",
+                    "pattern": "^(?i:((umitools|seq2hla|riker|bcfann|snpeff|vep|merge)*(,)*)*)$",
                     "hidden": true
                 },
                 "skip_tools": {
@@ -41,7 +41,7 @@
                     "fa_icon": "fas fa-hammer",
                     "description": "Specify which tools RNAvar should skip. Values can be 'baserecalibrator', 'intervallisttools', 'multiqc', 'removeunknownregions' and 'variantfiltration'",
                     "help_text": "List of opt-out tools to be skipped: 'baserecalibrator', 'intervallisttools', 'multiqc', 'removeunknownregions' and 'variantfiltration'",
-                    "pattern": "^((baserecalibrator|intervallisttools|multiqc|removeunknownregions|variantfiltration)*(,)*)*$",
+                    "pattern": "^(?i:((baserecalibrator|intervallisttools|multiqc|removeunknownregions|variantfiltration)*(,)*)*)$",
                     "hidden": true
                 },
                 "save_merged_fastq": {
