@@ -36,17 +36,6 @@ include { getGenomeAttribute               } from 'plugin/nf-core-utils'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-// A genome param given on the command line or in a config wins over the --genome entry
-def genomeParam(String name, String attribute = name) {
-    return params[name] ?: getGenomeAttribute(attribute)
-}
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
@@ -403,10 +392,10 @@ workflow {
         params.help_full,
         params.show_hidden,
         params.bam_csi_index,
-        genomeParam('dbsnp'),
-        genomeParam('gff'),
-        genomeParam('gtf'),
-        genomeParam('known_indels'),
+        params.dbsnp,
+        params.gff,
+        params.gtf,
+        params.known_indels,
         tools,
         params.umitools_bc_pattern,
     )
@@ -415,8 +404,8 @@ workflow {
     // Download cache
     if (params.download_cache) {
         // Assuming that even if the cache is provided, if the user specify download_cache, rnavar will download the cache
-        ensemblvep_info = channel.of([[id: "${genomeParam('vep_cache_version')}_${genomeParam('vep_genome')}"], genomeParam('vep_genome'), genomeParam('vep_species'), genomeParam('vep_cache_version')])
-        snpeff_info = channel.of([[id: "${genomeParam('snpeff_db')}"], genomeParam('snpeff_db')])
+        ensemblvep_info = channel.of([[id: "${params.vep_cache_version}_${params.vep_genome}"], params.vep_genome, params.vep_species, params.vep_cache_version])
+        snpeff_info = channel.of([[id: "${params.snpeff_db}"], params.snpeff_db])
         CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF(ensemblvep_info, snpeff_info, params.vep_cache_preflight_check)
         snpeff_cache = CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF.out.snpeff_cache
         vep_cache = CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF.out.ensemblvep_cache
@@ -425,13 +414,13 @@ workflow {
         // Looks for cache information either locally or on the cloud
         UTILS_ANNOTATION_CACHE(
             params.vep_cache,
-            genomeParam('vep_cache_version'),
+            params.vep_cache_version,
             params.vep_custom_args,
-            genomeParam('vep_genome'),
-            genomeParam('vep_species'),
+            params.vep_genome,
+            params.vep_species,
             (params.vep_cache && ('vep' in tools || 'merge' in tools)),
             params.snpeff_cache,
-            genomeParam('snpeff_db'),
+            params.snpeff_db,
             (params.snpeff_cache && ('snpeff' in tools || 'merge' in tools)),
             "Please refer to https://nf-co.re/rnavar/docs/usage/#how-to-customise-snpeff-and-vep-annotation for more information.",
         )
@@ -566,17 +555,17 @@ workflow NFCORE_RNAVAR {
     PREPARE_GENOME(
         params.bcftools_annotations,
         params.bcftools_annotations_tbi,
-        genomeParam('dbsnp'),
-        genomeParam('dbsnp_tbi'),
-        genomeParam('dict'),
-        genomeParam('exon_bed'),
-        genomeParam('fasta'),
-        genomeParam('fasta_fai'),
-        genomeParam('gff'),
-        genomeParam('gtf'),
-        genomeParam('known_indels'),
-        genomeParam('known_indels_tbi'),
-        genomeParam('star_index', 'star'),
+        params.dbsnp,
+        params.dbsnp_tbi,
+        params.dict,
+        params.exon_bed,
+        params.fasta,
+        params.fasta_fai,
+        params.gff,
+        params.gtf,
+        params.known_indels,
+        params.known_indels_tbi,
+        params.star_index,
         params.feature_type,
         align,
         params.genome ?: "genome",
@@ -601,10 +590,10 @@ workflow NFCORE_RNAVAR {
         PREPARE_GENOME.out.known_sites_tbi,
         PREPARE_GENOME.out.star_index,
         snpeff_cache,
-        genomeParam('snpeff_db'),
-        genomeParam('vep_genome'),
-        genomeParam('vep_species'),
-        genomeParam('vep_cache_version'),
+        params.snpeff_db,
+        params.vep_genome,
+        params.vep_species,
+        params.vep_cache_version,
         params.vep_include_fasta,
         vep_cache,
         vep_extra_files,
