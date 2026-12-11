@@ -339,10 +339,10 @@ def genomeExistsError() {
 def defineToolsList(bam_csi_index, extract_umi, generate_gvcf, input_skip, input_tools, skip_baserecalibration, skip_exon_bed_check, skip_intervallisttools, skip_multiqc, skip_variantfiltration) {
 
     // opt in tools
-    def tools_list = input_tools ? input_tools.tokenize(',') : []
+    def tools_list = (input_tools ?: '').toLowerCase().tokenize(',')
 
     // opt out tools
-    def skip_list = input_skip ? input_skip.tokenize(',') : []
+    def skip_list = (input_skip ?: '').toLowerCase().tokenize(',')
     if (!('baserecalibrator' in skip_list) && !skip_baserecalibration) {
         tools_list << 'baserecalibrator'
     }
