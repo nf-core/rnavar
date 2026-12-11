@@ -150,10 +150,10 @@ params {
     no_intervals: Boolean = false
 
     // Value to be used for the QualByDepth (QD) filter
-    gatk_vf_qd_filter: Float = 2
+    gatk_vf_qd_filter: Float = 2.0
 
     // Value to be used for the FisherStrand (FS) filter
-    gatk_vf_fs_filter: Float = 30
+    gatk_vf_fs_filter: Float = 30.0
 
     // The window size (in bases) in which to evaluate clustered SNPs.
     gatk_vf_window_size: Integer = 35
