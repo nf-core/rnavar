@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#337](https://github.com/nf-core/rnavar/pull/337) - Bump nft-utils to 2.0.0 and simplify test helpers
 - [#338](https://github.com/nf-core/rnavar/pull/338) - `--tools` and `--skip_tools` are now case-insensitive
 - [#338](https://github.com/nf-core/rnavar/pull/338) - Bump nft-utils to 2.0.1
+- [#339](https://github.com/nf-core/rnavar/pull/339) - Declare pipeline params in a typed params block, require Nextflow 26.04.0
 
 ### Fixed
 
