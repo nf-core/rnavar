@@ -367,6 +367,14 @@ params {
 workflow {
 
     main:
+    def dbsnp             = params.dbsnp             ?: getGenomeAttribute('dbsnp')
+    def gff               = params.gff               ?: getGenomeAttribute('gff')
+    def gtf               = params.gtf               ?: getGenomeAttribute('gtf')
+    def known_indels      = params.known_indels      ?: getGenomeAttribute('known_indels')
+    def vep_cache_version = params.vep_cache_version ?: getGenomeAttribute('vep_cache_version')
+    def vep_genome        = params.vep_genome        ?: getGenomeAttribute('vep_genome')
+    def vep_species       = params.vep_species       ?: getGenomeAttribute('vep_species')
+    def snpeff_db         = params.snpeff_db         ?: getGenomeAttribute('snpeff_db')
     def tools = defineToolsList(
         params.bam_csi_index,
         params.extract_umi,
@@ -392,10 +400,10 @@ workflow {
         params.help_full,
         params.show_hidden,
         params.bam_csi_index,
-        params.dbsnp,
-        params.gff,
-        params.gtf,
-        params.known_indels,
+        dbsnp,
+        gff,
+        gtf,
+        known_indels,
         tools,
         params.umitools_bc_pattern,
     )
@@ -404,8 +412,8 @@ workflow {
     // Download cache
     if (params.download_cache) {
         // Assuming that even if the cache is provided, if the user specify download_cache, rnavar will download the cache
-        ensemblvep_info = channel.of([[id: "${params.vep_cache_version}_${params.vep_genome}"], params.vep_genome, params.vep_species, params.vep_cache_version])
-        snpeff_info = channel.of([[id: "${params.snpeff_db}"], params.snpeff_db])
+        ensemblvep_info = channel.of([[id: "${vep_cache_version}_${vep_genome}"], vep_genome, vep_species, vep_cache_version])
+        snpeff_info = channel.of([[id: "${snpeff_db}"], snpeff_db])
         CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF(ensemblvep_info, snpeff_info, params.vep_cache_preflight_check)
         snpeff_cache = CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF.out.snpeff_cache
         vep_cache = CACHE_DOWNLOAD_ENSEMBLVEP_SNPEFF.out.ensemblvep_cache
@@ -414,13 +422,13 @@ workflow {
         // Looks for cache information either locally or on the cloud
         UTILS_ANNOTATION_CACHE(
             params.vep_cache,
-            params.vep_cache_version,
+            vep_cache_version,
             params.vep_custom_args,
-            params.vep_genome,
-            params.vep_species,
+            vep_genome,
+            vep_species,
             (params.vep_cache && ('vep' in tools || 'merge' in tools)),
             params.snpeff_cache,
-            params.snpeff_db,
+            snpeff_db,
             (params.snpeff_cache && ('snpeff' in tools || 'merge' in tools)),
             "Please refer to https://nf-co.re/rnavar/docs/usage/#how-to-customise-snpeff-and-vep-annotation for more information.",
         )
@@ -555,17 +563,17 @@ workflow NFCORE_RNAVAR {
     PREPARE_GENOME(
         params.bcftools_annotations,
         params.bcftools_annotations_tbi,
-        params.dbsnp,
-        params.dbsnp_tbi,
-        params.dict,
-        params.exon_bed,
-        params.fasta,
-        params.fasta_fai,
-        params.gff,
-        params.gtf,
-        params.known_indels,
-        params.known_indels_tbi,
-        params.star_index,
+        params.dbsnp ?: getGenomeAttribute('dbsnp'),
+        params.dbsnp_tbi ?: getGenomeAttribute('dbsnp_tbi'),
+        params.dict ?: getGenomeAttribute('dict'),
+        params.exon_bed ?: getGenomeAttribute('exon_bed'),
+        params.fasta ?: getGenomeAttribute('fasta'),
+        params.fasta_fai ?: getGenomeAttribute('fasta_fai'),
+        params.gff ?: getGenomeAttribute('gff'),
+        params.gtf ?: getGenomeAttribute('gtf'),
+        params.known_indels ?: getGenomeAttribute('known_indels'),
+        params.known_indels_tbi ?: getGenomeAttribute('known_indels_tbi'),
+        params.star_index ?: getGenomeAttribute('star'),
         params.feature_type,
         align,
         params.genome ?: "genome",
@@ -590,10 +598,10 @@ workflow NFCORE_RNAVAR {
         PREPARE_GENOME.out.known_sites_tbi,
         PREPARE_GENOME.out.star_index,
         snpeff_cache,
-        params.snpeff_db,
-        params.vep_genome,
-        params.vep_species,
-        params.vep_cache_version,
+        params.snpeff_db ?: getGenomeAttribute('snpeff_db'),
+        params.vep_genome ?: getGenomeAttribute('vep_genome'),
+        params.vep_species ?: getGenomeAttribute('vep_species'),
+        params.vep_cache_version ?: getGenomeAttribute('vep_cache_version'),
         params.vep_include_fasta,
         vep_cache,
         vep_extra_files,
