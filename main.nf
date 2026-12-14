@@ -185,7 +185,7 @@ params {
     dbnsfp: String?
 
     // Path to dbNSFP tabix indexed file.
-    dbnsfp_tbi: String?
+    dbnsfp_tbi: Path?
 
     // Consequence to annotate with
     dbnsfp_consequence: String?
@@ -206,13 +206,13 @@ params {
     spliceai_snv: String?
 
     // Path to spliceai raw scores snv tabix indexed file.
-    spliceai_snv_tbi: String?
+    spliceai_snv_tbi: Path?
 
     // Path to spliceai raw scores indel file.
     spliceai_indel: String?
 
     // Path to spliceai raw scores indel tabix indexed file.
-    spliceai_indel_tbi: String?
+    spliceai_indel_tbi: Path?
 
     // Enable the use of the VEP SpliceRegion plugin.
     vep_spliceregion: Boolean = false
@@ -227,16 +227,16 @@ params {
     vep_out_format: String = 'vcf'
 
     // A vcf file containing custom annotations to be used with bcftools annotate. Needs to be bgzipped.
-    bcftools_annotations: String?
+    bcftools_annotations: Path?
 
     // Index file for `bcftools_annotations`
-    bcftools_annotations_tbi: String?
+    bcftools_annotations_tbi: Path?
 
     // Optional text file with list of columns to use from `bcftools_annotations`, one name per row
-    bcftools_columns: String?
+    bcftools_columns: Path?
 
     // Text file with the header lines of `bcftools_annotations`
-    bcftools_header_lines: String?
+    bcftools_header_lines: Path?
 
     // ---- General reference genome options ----
 
