@@ -140,6 +140,8 @@ The index building step can be quite a time-consuming process and it permits the
 - If `--gff` is provided as input then this will be converted to a GTF file.
 - The `--exon_bed` parameter file is expected to be exon coordinates with at least three columns i.e., <chrom> <exon_position_start> <exon_position_end> in the file. The <exon_postion_start> should be 0-based. If this parameter is not provided, the exon coordinates are extracted from the GTF file and generates a bed file by the process `GTF2BED`.
 - If `--star_index` is not provided then it will be generated from the reference genome FASTA file using `STAR --runmode genomeGenerate` command.
+- Set a reference parameter to `false` to skip the `--genome` file, e.g. `--dbsnp false`.
+- In a params file, write it as the string `"false"`.
 
 > **NB:** In case if you are providing a GTF and/or a BED file, please ensure that the chromosomes and contigs in the files are also present in the genome FASTA (and in the .dict) file. The pipeline automatically checks and filters out contigs unknown to the reference (`--fasta`). This check can be turned off with `--skip_exon_bed_check`.
 

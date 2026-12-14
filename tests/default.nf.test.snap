@@ -235,7 +235,7 @@
             "nextflow": "26.10.0"
         }
     },
-    "-profile test --dbsnp_tbi null --known_indels null --known_indels_tbi null": {
+    "-profile test --dbsnp_tbi false --known_indels false --known_indels_tbi false": {
         "content": [
             44,
             {
@@ -469,13 +469,13 @@
             ],
             "No warnings"
         ],
-        "timestamp": "2026-10-28T17:38:08.204357389",
+        "timestamp": "2026-12-14T14:23:20.737055468",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "-profile test --dbsnp null --dbsnp_tbi null --known_indels_tbi null": {
+    "-profile test --dbsnp false --dbsnp_tbi false --known_indels_tbi false": {
         "content": [
             44,
             {
@@ -709,10 +709,10 @@
             ],
             "No warnings"
         ],
-        "timestamp": "2026-10-28T17:36:25.519606004",
+        "timestamp": "2026-12-14T14:20:51.874788457",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     }
 }

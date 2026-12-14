@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#337](https://github.com/nf-core/rnavar/pull/337) - Bump nft-utils to 2.0.0 and simplify test helpers
 - [#338](https://github.com/nf-core/rnavar/pull/338) - `--tools` and `--skip_tools` are now case-insensitive
 - [#338](https://github.com/nf-core/rnavar/pull/338) - Bump nft-utils to 2.0.1
+- [#339](https://github.com/nf-core/rnavar/pull/339) - Declare pipeline params in a typed params block, require Nextflow 26.04.0
 
 ### Fixed
 
@@ -37,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Parameters
 
+- [#339](https://github.com/nf-core/rnavar/pull/339) - Reference parameters accept `false` to skip the `--genome` file
+
 | Old name | New name |
 | -------- | -------- |
 
@@ -51,8 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Plugins
 
-| Dependency | Old version | New version |
-| ---------- | ----------- | ----------- |
+| Dependency    | Old version | New version |
+| ------------- | ----------- | ----------- |
+| nf-core-utils | 0.4.0       | 0.7.0       |
+| nf-schema     | 2.7.3       | 3.1.0       |
 
 ### Developer section
 
