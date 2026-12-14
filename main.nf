@@ -42,7 +42,7 @@ include { getGenomeAttribute               } from 'plugin/nf-core-utils'
 
 params {
 
-    // Params without a default here take it from nextflow.config, which reads them before this block runs
+    // No default here: set in nextflow.config, which reads it first
 
     // ---- Input/output options ----
 
@@ -376,7 +376,7 @@ params {
     trace_report_suffix: String
 
     // Display the help message.
-    // Untyped: --help also takes a param name, e.g. --help genome
+    // Untyped: --help also takes a param name
     help = false
 
     // Display the full detailed help message.
@@ -676,7 +676,7 @@ def paramsSummaryMultiqc(summary_params) {
     return yaml_file_text
 }
 
-// Resolve a reference param: 'false' turns it off, unset (null) falls back to the --genome attribute
+// 'false' turns a reference off; unset falls back to --genome
 def resolveReference(String name, String attribute = name) {
     def value = params[name]
     return value == 'false' ? null : (value ?: getGenomeAttribute(attribute))
