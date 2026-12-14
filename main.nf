@@ -42,6 +42,10 @@ include { getGenomeAttribute               } from 'plugin/nf-core-utils'
 
 params {
 
+    // Params without a default here take it from nextflow.config, which reads them before this block runs
+
+    // ---- Input/output options ----
+
     // Path to comma-separated file containing information about the samples in the experiment.
     input: String?
 
@@ -55,7 +59,7 @@ params {
     skip_tools: String?
 
     // Save FastQ files after merging re-sequenced libraries in the results directory.
-    save_merged_fastq: Boolean = false
+    save_merged_fastq: Boolean
 
     // Skip the process of base recalibration steps i.e., GATK BaseRecalibrator and GATK ApplyBQSR.
     skip_baserecalibration: Boolean = false
@@ -75,6 +79,8 @@ params {
     // Specify whether to remove UMIs from the reads with UMI-tools extract. This parameter will be replaced with `--tools umitools` in future release.
     extract_umi: Boolean = false
 
+    // ---- Parameters for preprocessing FASTQ files before alignment using UMI-tools ----
+
     // UMI pattern to use. Can be either 'string' (default) or 'regex'.
     umitools_extract_method: String = 'string'
 
@@ -86,6 +92,8 @@ params {
 
     // The character that separates the UMI in the read name. Most likely a colon if you skipped the extraction with UMI-tools and used other software.
     umitools_umi_separator: String?
+
+    // ---- Alignment options ----
 
     // Specifies the alignment algorithm to use.
     aligner: String = 'star'
@@ -115,16 +123,20 @@ params {
     seq_platform: String = 'illumina'
 
     // Where possible, save unaligned reads from aligner to the results directory.
-    save_unaligned: Boolean = false
+    save_unaligned: Boolean
 
     // Save the intermediate BAM files from the alignment step.
-    save_align_intermeds: Boolean = false
+    save_align_intermeds: Boolean
 
     // Create a CSI index for BAM files instead of the traditional BAI index. This will be required for genomes with larger chromosome sizes.
     bam_csi_index: Boolean = false
 
+    // ---- Postprocessing of alignment ----
+
     // Specify whether to remove duplicates from the BAM during Picard MarkDuplicates step.
     remove_duplicates: Boolean = false
+
+    // ---- Variant calling ----
 
     // The minimum phred-scaled confidence threshold at which variants should be called.
     gatk_hc_call_conf: Integer = 20
@@ -138,6 +150,8 @@ params {
     // Do not use gene interval file during variant calling
     no_intervals: Boolean = false
 
+    // ---- Variant filtering ----
+
     // Value to be used for the QualByDepth (QD) filter
     gatk_vf_qd_filter: Float = 2.0
 
@@ -149,6 +163,8 @@ params {
 
     // The number of SNPs which make up a cluster. Must be at least 2.
     gatk_vf_cluster_size: Integer = 3
+
+    // ---- Variant Annotation ----
 
     // Path to VEP cache.
     vep_cache: String = 's3://annotation-cache/vep_cache/'
@@ -222,17 +238,21 @@ params {
     // Text file with the header lines of `bcftools_annotations`
     bcftools_header_lines: String?
 
-    // The base path to the igenomes reference files
-    igenomes_base: String = 's3://ngi-igenomes/igenomes/'
+    // ---- General reference genome options ----
 
     // Do not load the iGenomes reference config.
-    igenomes_ignore: Boolean = false
+    igenomes_ignore: Boolean
+
+    // The base path to the igenomes reference files
+    igenomes_base: String
 
     // Save built references.
-    save_reference: Boolean = false
+    save_reference: Boolean
 
     // Download annotation cache.
     download_cache: Boolean = false
+
+    // ---- Reference genome options ----
 
     // Name of iGenomes reference.
     genome: String = 'GRCh38'
@@ -240,32 +260,11 @@ params {
     // Path to FASTA genome file.
     fasta: String?
 
-    // Path to FASTA dictionary file.
-    dict: String?
-
     // Path to FASTA reference index.
     fasta_fai: String?
 
-    // Path to GTF annotation file.
-    gtf: String?
-
-    // Path to GFF3 annotation file.
-    gff: String?
-
-    // Path to STAR index folder or compressed file (tar.gz)
-    star_index: String?
-
-    // Path to BED file containing exon intervals. This will be created from the GTF file if not specified.
-    exon_bed: String?
-
-    // Read length
-    read_length: Integer = 150
-
-    // Path to known indels file.
-    known_indels: String?
-
-    // Path to known indels file index.
-    known_indels_tbi: String?
+    // Path to FASTA dictionary file.
+    dict: String?
 
     // Path to dbsnp file.
     dbsnp: String?
@@ -273,8 +272,35 @@ params {
     // Path to dbsnp index.
     dbsnp_tbi: String?
 
+    // Path to BED file containing exon intervals. This will be created from the GTF file if not specified.
+    exon_bed: String?
+
+    // Type of feature to parse from annotation file
+    feature_type: String = 'exon'
+
+    // Path to GFF3 annotation file.
+    gff: String?
+
+    // Path to GTF annotation file.
+    gtf: String?
+
+    // Path to known indels file.
+    known_indels: String?
+
+    // Path to known indels file index.
+    known_indels_tbi: String?
+
+    // Read length
+    read_length: Integer = 150
+
     // snpEff DB version.
     snpeff_db: String?
+
+    // Path to STAR index folder or compressed file (tar.gz)
+    star_index: String?
+
+    // VEP cache version.
+    vep_cache_version: Integer?
 
     // VEP genome.
     vep_genome: String?
@@ -282,17 +308,13 @@ params {
     // VEP species.
     vep_species: String?
 
-    // VEP cache version.
-    vep_cache_version: Integer?
-
-    // Type of feature to parse from annotation file
-    feature_type: String = 'exon'
+    // ---- Institutional config options ----
 
     // Git commit id for Institutional configs.
-    custom_config_version: String = 'master'
+    custom_config_version: String
 
     // Base directory for Institutional configs.
-    custom_config_base: String = 'https://raw.githubusercontent.com/nf-core/configs/master'
+    custom_config_base: String
 
     // Institutional config name.
     config_profile_name: String?
@@ -306,11 +328,13 @@ params {
     // Institutional config URL link.
     config_profile_url: String?
 
+    // ---- Generic options ----
+
     // Display version and exit.
     version: Boolean = false
 
     // Method used to save pipeline results to output directory.
-    publish_dir_mode: String = 'copy'
+    publish_dir_mode: String
 
     // Email address for completion summary.
     email: String?
@@ -325,7 +349,7 @@ params {
     max_multiqc_email_size: String = '25.MB'
 
     // Do not use coloured log outputs.
-    monochrome_logs: Boolean = false
+    monochrome_logs: Boolean
 
     // Custom config file to supply to MultiQC.
     multiqc_config: Path?
@@ -343,7 +367,7 @@ params {
     validate_params: Boolean = true
 
     // Base URL or local path to location of pipeline test dataset files
-    modules_testdata_base_path: String = 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+    modules_testdata_base_path: String
 
     // Base URL or local path to location of pipeline test dataset files
     pipelines_testdata_base_path: String = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnavar/data/'
@@ -352,6 +376,7 @@ params {
     trace_report_suffix: String
 
     // Display the help message.
+    // Untyped: --help also takes a param name, e.g. --help genome
     help = false
 
     // Display the full detailed help message.
@@ -360,6 +385,8 @@ params {
     // Display hidden parameters in the help message (only works when --help or --help_full are provided).
     show_hidden: Boolean = false
 
+    // ---- Set in config, not in the schema ----
+
     // Genome references, keyed by --genome, set in config
     genomes: Map = [:]
 }
@@ -367,14 +394,14 @@ params {
 workflow {
 
     main:
-    def dbsnp             = params.dbsnp             ?: getGenomeAttribute('dbsnp')
-    def gff               = params.gff               ?: getGenomeAttribute('gff')
-    def gtf               = params.gtf               ?: getGenomeAttribute('gtf')
-    def known_indels      = params.known_indels      ?: getGenomeAttribute('known_indels')
-    def vep_cache_version = params.vep_cache_version ?: getGenomeAttribute('vep_cache_version')
-    def vep_genome        = params.vep_genome        ?: getGenomeAttribute('vep_genome')
-    def vep_species       = params.vep_species       ?: getGenomeAttribute('vep_species')
-    def snpeff_db         = params.snpeff_db         ?: getGenomeAttribute('snpeff_db')
+    def dbsnp             = resolveReference('dbsnp')
+    def gff               = resolveReference('gff')
+    def gtf               = resolveReference('gtf')
+    def known_indels      = resolveReference('known_indels')
+    def vep_cache_version = resolveReference('vep_cache_version')
+    def vep_genome        = resolveReference('vep_genome')
+    def vep_species       = resolveReference('vep_species')
+    def snpeff_db         = resolveReference('snpeff_db')
     def tools = defineToolsList(
         params.bam_csi_index,
         params.extract_umi,
@@ -489,7 +516,7 @@ workflow {
     multiqc_files = multiqc_files.mix(collated_versions)
     multiqc_files = multiqc_files.mix(collated_reports)
 
-    def summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    def summary_params = paramsSummaryMap(parameters_schema: "nextflow_schema.json")
     def workflow_summary = channel.value(paramsSummaryMultiqc(summary_params))
     def multiqc_custom_methods_description = params.multiqc_methods_description ? file(params.multiqc_methods_description, checkIfExists: true) : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
     def methods_description = channel.value(methodsDescriptionText(multiqc_custom_methods_description))
@@ -563,17 +590,17 @@ workflow NFCORE_RNAVAR {
     PREPARE_GENOME(
         params.bcftools_annotations,
         params.bcftools_annotations_tbi,
-        params.dbsnp ?: getGenomeAttribute('dbsnp'),
-        params.dbsnp_tbi ?: getGenomeAttribute('dbsnp_tbi'),
-        params.dict ?: getGenomeAttribute('dict'),
-        params.exon_bed ?: getGenomeAttribute('exon_bed'),
-        params.fasta ?: getGenomeAttribute('fasta'),
-        params.fasta_fai ?: getGenomeAttribute('fasta_fai'),
-        params.gff ?: getGenomeAttribute('gff'),
-        params.gtf ?: getGenomeAttribute('gtf'),
-        params.known_indels ?: getGenomeAttribute('known_indels'),
-        params.known_indels_tbi ?: getGenomeAttribute('known_indels_tbi'),
-        params.star_index ?: getGenomeAttribute('star'),
+        resolveReference('dbsnp'),
+        resolveReference('dbsnp_tbi'),
+        resolveReference('dict'),
+        resolveReference('exon_bed'),
+        resolveReference('fasta'),
+        resolveReference('fasta_fai'),
+        resolveReference('gff'),
+        resolveReference('gtf'),
+        resolveReference('known_indels'),
+        resolveReference('known_indels_tbi'),
+        resolveReference('star_index', 'star'),
         params.feature_type,
         align,
         params.genome ?: "genome",
@@ -598,10 +625,10 @@ workflow NFCORE_RNAVAR {
         PREPARE_GENOME.out.known_sites_tbi,
         PREPARE_GENOME.out.star_index,
         snpeff_cache,
-        params.snpeff_db ?: getGenomeAttribute('snpeff_db'),
-        params.vep_genome ?: getGenomeAttribute('vep_genome'),
-        params.vep_species ?: getGenomeAttribute('vep_species'),
-        params.vep_cache_version ?: getGenomeAttribute('vep_cache_version'),
+        resolveReference('snpeff_db'),
+        resolveReference('vep_genome'),
+        resolveReference('vep_species'),
+        resolveReference('vep_cache_version'),
         params.vep_include_fasta,
         vep_cache,
         vep_extra_files,
@@ -647,4 +674,10 @@ def paramsSummaryMultiqc(summary_params) {
     yaml_file_text += "${summary_section}"
 
     return yaml_file_text
+}
+
+// Resolve a reference param: 'false' turns it off, unset (null) falls back to the --genome attribute
+def resolveReference(String name, String attribute = name) {
+    def value = params[name]
+    return value == 'false' ? null : (value ?: getGenomeAttribute(attribute))
 }

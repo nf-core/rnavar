@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Parameters
 
+- [#339](https://github.com/nf-core/rnavar/pull/339) - Reference parameters accept `false` to skip the `--genome` file
+
 | Old name | New name |
 | -------- | -------- |
 
@@ -52,8 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Plugins
 
-| Dependency | Old version | New version |
-| ---------- | ----------- | ----------- |
+| Dependency    | Old version | New version |
+| ------------- | ----------- | ----------- |
+| nf-core-utils | 0.4.0       | 0.7.0       |
+| nf-schema     | 2.7.3       | 3.1.0       |
 
 ### Developer section
 

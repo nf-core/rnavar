@@ -105,16 +105,12 @@ workflow PIPELINE_INITIALISATION {
             command: command,
             showHidden: show_hidden,
             fullHelp: help_full,
+            parameter: params.help instanceof String && params.help != "true" ? params.help : "",
         ]
         if (null) {
             help_options << [parametersSchema: null]
         }
-        log.info(
-            paramsHelp(
-                help_options,
-                params.help instanceof String && params.help != "true" ? params.help : "",
-            )
-        )
+        log.info(paramsHelp(help_options))
         exit(0)
     }
 
@@ -130,7 +126,7 @@ workflow PIPELINE_INITIALISATION {
         summary_options << [parametersSchema: null]
     }
     log.info(before_text)
-    log.info(paramsSummaryLog(summary_options, workflow))
+    log.info(paramsSummaryLog(summary_options))
 
     extra_text = """
 \033[1;37mExtra informations\033[0m
@@ -219,7 +215,7 @@ workflow PIPELINE_COMPLETION {
     multiqc_report //  string: Path to MultiQC report
 
     main:
-    summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    summary_params = paramsSummaryMap(parameters_schema: "nextflow_schema.json")
     def multiqc_reports = multiqc_report.toList()
 
     //

@@ -15,10 +15,10 @@ nextflow_pipeline {
         [
             name: "-profile test --skip_baserecalibration no known sites",
             params: [
-                dbsnp: null,
-                dbsnp_tbi: null,
-                known_indels: null,
-                known_indels_tbi: null,
+                dbsnp: "false",
+                dbsnp_tbi: "false",
+                known_indels: "false",
+                known_indels_tbi: "false",
                 skip_baserecalibration: true,
             ],
         ],
